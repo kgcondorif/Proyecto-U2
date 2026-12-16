@@ -38,13 +38,20 @@ bool GestorClinica :: cargarDatos() {
         c.push_back(parte);
 
         if (c[0] == "PACIENTE" && (int)c.size() >= 6) {
-            pacientes.push_back(Paciente(c[1], c[2], c[3], c[4], c[5]));
+            agregarPaciente(Paciente(c[1], c[2], c[3], c[4], c[5]));
         } else if (c[0] == "PROFESIONAL" && (int)c.size() >= 6) {
             double tarifa = 0.0;
             if (!c[5].empty()) {
-                tarifa = stod(c[5]);
+                try {
+                    tarifa = stod(c[5]);
+                    if (tarifa < 0.0) {
+                        tarifa = 0.0;
+                    }
+                } catch (...) {
+                    tarifa = 0.0;
+                }
             }
-            profesionales.push_back(ProfesionalSalud(c[1], c[2], c[3], c[4], tarifa));
+            agregarProfesional(ProfesionalSalud(c[1], c[2], c[3], c[4], tarifa));
         } else if (c[0] == "CITA" && (int)c.size() >= 7) {
             string estado = "Programada";
             if ((int)c.size() >= 8 && !c[7].empty()) {
@@ -107,17 +114,94 @@ bool GestorClinica :: generarReporte(string nombreArchivo) {
 }
 
 void GestorClinica :: agregarPaciente(Paciente p) {
+    string dniNuevo = "";
+    for (int i = 0; i < (int)p.getDni().size(); i++) {
+        char ch = p.getDni()[i];
+        if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
+            if (ch >= 'A' && ch <= 'Z') {
+                ch = ch + ('a' - 'A');
+            }
+            dniNuevo += ch;
+        }
+    }
+
+    for (auto& existente : pacientes) {
+        string dniExistente = "";
+        for (int i = 0; i < (int)existente.getDni().size(); i++) {
+            char ch = existente.getDni()[i];
+            if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
+                if (ch >= 'A' && ch <= 'Z') {
+                    ch = ch + ('a' - 'A');
+                }
+                dniExistente += ch;
+            }
+        }
+        if (dniExistente == dniNuevo) {
+            cout << "Aviso: ya existe un paciente con el DNI " << p.getDni() << endl;
+            return;
+        }
+    }
+
     pacientes.push_back(p);
 }
 
 void GestorClinica :: agregarProfesional(ProfesionalSalud prof) {
+    string dniNuevo = "";
+    for (int i = 0; i < (int)prof.getDni().size(); i++) {
+        char ch = prof.getDni()[i];
+        if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
+            if (ch >= 'A' && ch <= 'Z') {
+                ch = ch + ('a' - 'A');
+            }
+            dniNuevo += ch;
+        }
+    }
+
+    for (auto& existente : profesionales) {
+        string dniExistente = "";
+        for (int i = 0; i < (int)existente.getDni().size(); i++) {
+            char ch = existente.getDni()[i];
+            if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
+                if (ch >= 'A' && ch <= 'Z') {
+                    ch = ch + ('a' - 'A');
+                }
+                dniExistente += ch;
+            }
+        }
+        if (dniExistente == dniNuevo) {
+            cout << "Aviso: ya existe un profesional con el DNI " << prof.getDni() << endl;
+            return;
+        }
+    }
+
     profesionales.push_back(prof);
 }
 
 bool GestorClinica :: agendarCita(CitaMedica cita) {
+    string dniBuscado = "";
+    for (int i = 0; i < (int)cita.getDniPaciente().size(); i++) {
+        char ch = cita.getDniPaciente()[i];
+        if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
+            if (ch >= 'A' && ch <= 'Z') {
+                ch = ch + ('a' - 'A');
+            }
+            dniBuscado += ch;
+        }
+    }
+
     bool existePaciente = false;
     for (auto& p : pacientes) {
-        if (p.getDni() == cita.getDniPaciente()) {
+        string dniPac = "";
+        for (int i = 0; i < (int)p.getDni().size(); i++) {
+            char ch = p.getDni()[i];
+            if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
+                if (ch >= 'A' && ch <= 'Z') {
+                    ch = ch + ('a' - 'A');
+                }
+                dniPac += ch;
+            }
+        }
+        if (dniPac == dniBuscado) {
             existePaciente = true;
             break;
         }
@@ -126,9 +210,42 @@ bool GestorClinica :: agendarCita(CitaMedica cita) {
         return false;
     }
 
+    string espBuscada = "";
+    for (int i = 0; i < (int)cita.getEspecialidadMedico().size(); i++) {
+        char ch = cita.getEspecialidadMedico()[i];
+        if (ch != '\r' && ch != '\n') {
+            if (ch >= 'A' && ch <= 'Z') {
+                ch = ch + ('a' - 'A');
+            }
+            espBuscada += ch;
+        }
+    }
+    while (!espBuscada.empty() && espBuscada.front() == ' ') {
+        espBuscada.erase(espBuscada.begin());
+    }
+    while (!espBuscada.empty() && espBuscada.back() == ' ') {
+        espBuscada.pop_back();
+    }
+
     bool existeEspecialidad = false;
     for (auto& prof : profesionales) {
-        if (prof.getEspecialidad() == cita.getEspecialidadMedico()) {
+        string espProf = "";
+        for (int i = 0; i < (int)prof.getEspecialidad().size(); i++) {
+            char ch = prof.getEspecialidad()[i];
+            if (ch != '\r' && ch != '\n') {
+                if (ch >= 'A' && ch <= 'Z') {
+                    ch = ch + ('a' - 'A');
+                }
+                espProf += ch;
+            }
+        }
+        while (!espProf.empty() && espProf.front() == ' ') {
+            espProf.erase(espProf.begin());
+        }
+        while (!espProf.empty() && espProf.back() == ' ') {
+            espProf.pop_back();
+        }
+        if (espProf == espBuscada) {
             existeEspecialidad = true;
             break;
         }
@@ -137,8 +254,108 @@ bool GestorClinica :: agendarCita(CitaMedica cita) {
         return false;
     }
 
+    string codNuevo = "";
+    for (int i = 0; i < (int)cita.getCodigo().size(); i++) {
+        char ch = cita.getCodigo()[i];
+        if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
+            if (ch >= 'A' && ch <= 'Z') {
+                ch = ch + ('a' - 'A');
+            }
+            codNuevo += ch;
+        }
+    }
+
+    string fechaNueva = "";
+    for (int i = 0; i < (int)cita.getFecha().size(); i++) {
+        char ch = cita.getFecha()[i];
+        if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
+            fechaNueva += ch;
+        }
+    }
+
+    string horaNueva = "";
+    for (int i = 0; i < (int)cita.getHora().size(); i++) {
+        char ch = cita.getHora()[i];
+        if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
+            horaNueva += ch;
+        }
+    }
+
+    string estadoNueva = "";
+    for (int i = 0; i < (int)cita.getDetalle().estado.size(); i++) {
+        char ch = cita.getDetalle().estado[i];
+        if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
+            if (ch >= 'A' && ch <= 'Z') {
+                ch = ch + ('a' - 'A');
+            }
+            estadoNueva += ch;
+        }
+    }
+
     for (auto& c : citas) {
-        if (c == cita) {
+        string codExistente = "";
+        for (int i = 0; i < (int)c.getCodigo().size(); i++) {
+            char ch = c.getCodigo()[i];
+            if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
+                if (ch >= 'A' && ch <= 'Z') {
+                    ch = ch + ('a' - 'A');
+                }
+                codExistente += ch;
+            }
+        }
+        if (codExistente == codNuevo) {
+            return false;
+        }
+
+        string espExistente = "";
+        for (int i = 0; i < (int)c.getEspecialidadMedico().size(); i++) {
+            char ch = c.getEspecialidadMedico()[i];
+            if (ch != '\r' && ch != '\n') {
+                if (ch >= 'A' && ch <= 'Z') {
+                    ch = ch + ('a' - 'A');
+                }
+                espExistente += ch;
+            }
+        }
+        while (!espExistente.empty() && espExistente.front() == ' ') {
+            espExistente.erase(espExistente.begin());
+        }
+        while (!espExistente.empty() && espExistente.back() == ' ') {
+            espExistente.pop_back();
+        }
+
+        string fechaExistente = "";
+        for (int i = 0; i < (int)c.getFecha().size(); i++) {
+            char ch = c.getFecha()[i];
+            if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
+                fechaExistente += ch;
+            }
+        }
+
+        string horaExistente = "";
+        for (int i = 0; i < (int)c.getHora().size(); i++) {
+            char ch = c.getHora()[i];
+            if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
+                horaExistente += ch;
+            }
+        }
+
+        string estadoExistente = "";
+        for (int i = 0; i < (int)c.getDetalle().estado.size(); i++) {
+            char ch = c.getDetalle().estado[i];
+            if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
+                if (ch >= 'A' && ch <= 'Z') {
+                    ch = ch + ('a' - 'A');
+                }
+                estadoExistente += ch;
+            }
+        }
+
+        if (espExistente == espBuscada &&
+            fechaExistente == fechaNueva &&
+            horaExistente == horaNueva &&
+            estadoExistente != "cancelada" &&
+            estadoNueva != "cancelada") {
             return false;
         }
     }
@@ -148,8 +365,44 @@ bool GestorClinica :: agendarCita(CitaMedica cita) {
 }
 
 bool GestorClinica :: cancelarCita(string codigoCita) {
+    string codBuscado = "";
+    for (int i = 0; i < (int)codigoCita.size(); i++) {
+        char ch = codigoCita[i];
+        if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
+            if (ch >= 'A' && ch <= 'Z') {
+                ch = ch + ('a' - 'A');
+            }
+            codBuscado += ch;
+        }
+    }
+
     for (auto& c : citas) {
-        if (c.getCodigo() == codigoCita) {
+        string codExistente = "";
+        for (int i = 0; i < (int)c.getCodigo().size(); i++) {
+            char ch = c.getCodigo()[i];
+            if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
+                if (ch >= 'A' && ch <= 'Z') {
+                    ch = ch + ('a' - 'A');
+                }
+                codExistente += ch;
+            }
+        }
+
+        if (codExistente == codBuscado) {
+            string estadoActual = "";
+            for (int i = 0; i < (int)c.getDetalle().estado.size(); i++) {
+                char ch = c.getDetalle().estado[i];
+                if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
+                    if (ch >= 'A' && ch <= 'Z') {
+                        ch = ch + ('a' - 'A');
+                    }
+                    estadoActual += ch;
+                }
+            }
+            if (estadoActual == "cancelada") {
+                cout << "La cita ya estaba cancelada." << endl;
+                return true;
+            }
             c.setEstado("Cancelada");
             return true;
         }
@@ -159,7 +412,7 @@ bool GestorClinica :: cancelarCita(string codigoCita) {
 
 void GestorClinica :: listarPacientes() {
     if (pacientes.empty()) {
-        cout << "No hay pacientes registrados.\n";
+        cout << "No hay pacientes registrados." << endl;
         return;
     }
     for (auto& p : pacientes) {
@@ -170,7 +423,7 @@ void GestorClinica :: listarPacientes() {
 
 void GestorClinica :: listarProfesionales() {
     if (profesionales.empty()) {
-        cout << "No hay profesionales registrados.\n";
+        cout << "No hay profesionales registrados." << endl;
         return;
     }
     for (auto& prof : profesionales) {
@@ -181,7 +434,7 @@ void GestorClinica :: listarProfesionales() {
 
 void GestorClinica :: listarCitas() {
     if (citas.empty()) {
-        cout << "No hay citas registradas.\n";
+        cout << "No hay citas registradas." << endl;
         return;
     }
     for (auto& c : citas) {
@@ -190,15 +443,30 @@ void GestorClinica :: listarCitas() {
 }
 
 void GestorClinica :: buscarCitaPorFecha(string fecha) {
+    string fechaBuscada = "";
+    for (int i = 0; i < (int)fecha.size(); i++) {
+        char ch = fecha[i];
+        if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
+            fechaBuscada += ch;
+        }
+    }
+
     bool encontrada = false;
     for (auto& c : citas) {
-        if (c.getFecha() == fecha) {
+        string fechaCita = "";
+        for (int i = 0; i < (int)c.getFecha().size(); i++) {
+            char ch = c.getFecha()[i];
+            if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
+                fechaCita += ch;
+            }
+        }
+        if (fechaCita == fechaBuscada) {
             cout << c << endl;
             encontrada = true;
         }
     }
     if (!encontrada) {
-        cout << "No se encontraron citas en la fecha " << fecha << ".\n";
+        cout << "No se encontraron citas en la fecha " << fecha << endl;
     }
 }
 
