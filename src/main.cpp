@@ -94,7 +94,7 @@ int main() {
                 if (gestor.agendarCita(nueva)) {
                     cout << "Cita agendada correctamente." << endl;
                 } else {
-                    cout << "No se pudo agendar: codigo duplicado o cruce de horario en la especialidad." << endl;
+                    cout << "No se pudo agendar: verifique que el DNI del paciente y la especialidad existan, o que no haya codigo duplicado ni cruce de horario." << endl;
                 }
                 break;
             }

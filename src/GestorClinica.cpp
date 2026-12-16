@@ -1,8 +1,12 @@
 #include "GestorClinica.h"
 #include <fstream>
+#include <iostream>
 
-GestorClinica :: GestorClinica(string archivoDatos)
-    : archivoDatos(archivoDatos) {}
+using namespace std;
+
+GestorClinica :: GestorClinica(string archivoDatos) {
+    this->archivoDatos = archivoDatos;
+}
 
 bool GestorClinica :: cargarDatos() {
     ifstream archivo(archivoDatos);
@@ -16,34 +20,36 @@ bool GestorClinica :: cargarDatos() {
 
     string linea;
     while (getline(archivo, linea)) {
-        if (linea.empty()) continue;
+        if (linea.empty()) {
+            continue;
+        }
 
         vector<string> c;
-        string actual;
-        for (size_t i = 0; i < linea.size(); ++i) {
+        string parte = "";
+
+        for (int i = 0; i < (int)linea.size(); i++) {
             if (linea[i] == ';') {
-                c.push_back(actual);
-                actual.clear();
-            } else {
-                actual += linea[i];
+                c.push_back(parte);
+                parte = "";
+            } else if (linea[i] != '\r') {
+                parte += linea[i];
             }
         }
-        c.push_back(actual);
+        c.push_back(parte);
 
-        if (c[0] == "PACIENTE" && c.size() >= 6) {
+        if (c[0] == "PACIENTE" && (int)c.size() >= 6) {
             pacientes.push_back(Paciente(c[1], c[2], c[3], c[4], c[5]));
-        } else if (c[0] == "PROFESIONAL" && c.size() >= 6) {
+        } else if (c[0] == "PROFESIONAL" && (int)c.size() >= 6) {
             double tarifa = 0.0;
             if (!c[5].empty()) {
-                try {
-                    tarifa = stod(c[5]);
-                } catch (...) {
-                    tarifa = 0.0;
-                }
+                tarifa = stod(c[5]);
             }
             profesionales.push_back(ProfesionalSalud(c[1], c[2], c[3], c[4], tarifa));
-        } else if (c[0] == "CITA" && c.size() >= 7) {
-            string estado = (c.size() >= 8 && !c[7].empty()) ? c[7] : "Programada";
+        } else if (c[0] == "CITA" && (int)c.size() >= 7) {
+            string estado = "Programada";
+            if ((int)c.size() >= 8 && !c[7].empty()) {
+                estado = c[7];
+            }
             citas.push_back(CitaMedica(c[1], c[2], c[3], c[4], c[5], {c[6], estado}));
         }
     }
@@ -61,20 +67,20 @@ bool GestorClinica :: guardarDatos() {
     for (auto& p : pacientes) {
         archivo << "PACIENTE;" << p.getDni() << ";" << p.getNombre() << ";"
                 << p.getTelefono() << ";" << p.getCodigoHistoria() << ";"
-                << p.getSeguro() << "\n";
+                << p.getSeguro() << endl;
     }
 
     for (auto& prof : profesionales) {
         archivo << "PROFESIONAL;" << prof.getDni() << ";" << prof.getNombre() << ";"
                 << prof.getTelefono() << ";" << prof.getEspecialidad() << ";"
-                << prof.getTarifa() << "\n";
+                << prof.getTarifa() << endl;
     }
 
-    for (auto& cita : citas) {
-        DetalleAtencion det = cita.getDetalle();
-        archivo << "CITA;" << cita.getCodigo() << ";" << cita.getDniPaciente() << ";"
-                << cita.getEspecialidadMedico() << ";" << cita.getFecha() << ";"
-                << cita.getHora() << ";" << det.motivo << ";" << det.estado << "\n";
+    for (auto& c : citas) {
+        DetalleAtencion det = c.getDetalle();
+        archivo << "CITA;" << c.getCodigo() << ";" << c.getDniPaciente() << ";"
+                << c.getEspecialidadMedico() << ";" << c.getFecha() << ";"
+                << c.getHora() << ";" << det.motivo << ";" << det.estado << endl;
     }
 
     archivo.close();
@@ -87,13 +93,13 @@ bool GestorClinica :: generarReporte(string nombreArchivo) {
         return false;
     }
 
-    rep << "=== REPORTE DE CLINICA - CITAS MEDICAS ===\n";
-    rep << "Total pacientes: " << pacientes.size() << "\n";
-    rep << "Total profesionales: " << profesionales.size() << "\n";
-    rep << "Total citas: " << citas.size() << "\n\n";
+    rep << "=== REPORTE DE CLINICA - CITAS MEDICAS ===" << endl;
+    rep << "Total pacientes: " << pacientes.size() << endl;
+    rep << "Total profesionales: " << profesionales.size() << endl;
+    rep << "Total citas: " << citas.size() << endl << endl;
 
-    for (auto& cita : citas) {
-        rep << cita << "\n";
+    for (auto& c : citas) {
+        rep << c << endl;
     }
 
     rep.close();
@@ -109,19 +115,42 @@ void GestorClinica :: agregarProfesional(ProfesionalSalud prof) {
 }
 
 bool GestorClinica :: agendarCita(CitaMedica cita) {
-    for (auto& existente : citas) {
-        if (existente == cita) {
+    bool existePaciente = false;
+    for (auto& p : pacientes) {
+        if (p.getDni() == cita.getDniPaciente()) {
+            existePaciente = true;
+            break;
+        }
+    }
+    if (!existePaciente) {
+        return false;
+    }
+
+    bool existeEspecialidad = false;
+    for (auto& prof : profesionales) {
+        if (prof.getEspecialidad() == cita.getEspecialidadMedico()) {
+            existeEspecialidad = true;
+            break;
+        }
+    }
+    if (!existeEspecialidad) {
+        return false;
+    }
+
+    for (auto& c : citas) {
+        if (c == cita) {
             return false;
         }
     }
+
     citas.push_back(cita);
     return true;
 }
 
 bool GestorClinica :: cancelarCita(string codigoCita) {
-    for (auto& cita : citas) {
-        if (cita.getCodigo() == codigoCita) {
-            cita.setEstado("Cancelada");
+    for (auto& c : citas) {
+        if (c.getCodigo() == codigoCita) {
+            c.setEstado("Cancelada");
             return true;
         }
     }
@@ -155,16 +184,16 @@ void GestorClinica :: listarCitas() {
         cout << "No hay citas registradas.\n";
         return;
     }
-    for (auto& cita : citas) {
-        cout << cita << "\n";
+    for (auto& c : citas) {
+        cout << c << endl;
     }
 }
 
 void GestorClinica :: buscarCitaPorFecha(string fecha) {
     bool encontrada = false;
-    for (auto& cita : citas) {
-        if (cita.getFecha() == fecha) {
-            cout << cita << "\n";
+    for (auto& c : citas) {
+        if (c.getFecha() == fecha) {
+            cout << c << endl;
             encontrada = true;
         }
     }
@@ -174,8 +203,8 @@ void GestorClinica :: buscarCitaPorFecha(string fecha) {
 }
 
 void GestorClinica :: ordenarCitas() {
-    for (size_t i = 0; i < citas.size(); ++i) {
-        for (size_t j = i + 1; j < citas.size(); ++j) {
+    for (int i = 0; i < (int)citas.size(); i++) {
+        for (int j = i + 1; j < (int)citas.size(); j++) {
             if (citas[j] < citas[i]) {
                 CitaMedica temp = citas[i];
                 citas[i] = citas[j];
