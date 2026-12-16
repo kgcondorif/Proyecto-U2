@@ -1,0 +1,6 @@
+PACIENTE;71234567;Ana Torres Quispe;952111222;HC-001;SIS
+PACIENTE;72345678;Luis Mamani Flores;952333444;HC-002;EsSalud
+PROFESIONAL;40112233;Dra. Carla Mendoza;951999888;Cardiologia;120.00
+PROFESIONAL;41223344;Dr. Jorge Paredes;951777666;Pediatria;90.00
+CITA;C001;71234567;Cardiologia;2026-12-20;09:30;Control general;Programada
+CITA;C002;72345678;Pediatria;2026-12-18;11:00;Chequeo preventivo;Programada
