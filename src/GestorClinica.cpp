@@ -443,30 +443,41 @@ void GestorClinica :: listarCitas() {
 }
 
 void GestorClinica :: buscarCitaPorFecha(string fecha) {
-    string fechaBuscada = "";
-    for (int i = 0; i < (int)fecha.size(); i++) {
-        char ch = fecha[i];
-        if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
-            fechaBuscada += ch;
-        }
-    }
-
     bool encontrada = false;
     for (auto& c : citas) {
-        string fechaCita = "";
-        for (int i = 0; i < (int)c.getFecha().size(); i++) {
-            char ch = c.getFecha()[i];
-            if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
-                fechaCita += ch;
-            }
-        }
-        if (fechaCita == fechaBuscada) {
+        if (c.getFecha() == fecha) {
             cout << c << endl;
             encontrada = true;
         }
     }
     if (!encontrada) {
         cout << "No se encontraron citas en la fecha " << fecha << endl;
+    }
+}
+
+void GestorClinica :: buscarCitaPorDni(string dniPaciente) {
+    bool encontrada = false;
+    for (auto& c : citas) {
+        if (c.getDniPaciente() == dniPaciente) {
+            cout << c << endl;
+            encontrada = true;
+        }   
+    }
+    if (!encontrada) {
+        cout << "No se encontraron citas para el paciente con DNI " << dniPaciente << endl;
+    }
+}
+
+void GestorClinica :: buscarCitaPorEspecialidad(string especialidad) {
+    bool encontrada = false;
+    for (auto& c : citas) {
+        if (c.getEspecialidadMedico() == especialidad) {
+            cout << c << endl;
+            encontrada = true;
+        }
+    }
+    if (!encontrada) {
+        cout << "No se encontraron citas en la especialidad " << especialidad << endl;
     }
 }
 

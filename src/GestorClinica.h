@@ -32,6 +32,8 @@ class GestorClinica {
         void listarProfesionales();
         void listarCitas();
         void buscarCitaPorFecha(string);
+        void buscarCitaPorDni(string);
+        void buscarCitaPorEspecialidad(string);
         void ordenarCitas();
 };
 
