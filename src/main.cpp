@@ -1,109 +1,209 @@
 #include "GestorClinica.h"
 #include <iostream>
+#include <string>
 #include <limits>
 
 using namespace std;
 
-void limpiarBuffer() {
-    cin.clear();
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-}
+void Menu();
 
 int main() {
     GestorClinica gestor("data/datos_iniciales.txt");
+
     if (gestor.cargarDatos()) {
-        cout << "Datos cargados desde data/datos_iniciales.txt\n";
+        cout << "Datos cargados desde data/datos_iniciales.txt." << endl;
     } else {
-        cout << "No se encontro archivo previo. Se iniciara vacio.\n";
+        cout << "No se encontro archivo previo en data/datos_iniciales.txt; se inicia vacio." << endl;
     }
 
-    int opcion = 0;
+    int opcion = -1;
     do {
-        cout << "\n=== SISTEMA DE GESTION DE CITAS MEDICAS ===\n";
-        cout << "1. Registrar paciente\n";
-        cout << "2. Registrar profesional de salud\n";
-        cout << "3. Agendar cita medica\n";
-        cout << "4. Listar pacientes\n";
-        cout << "5. Listar profesionales\n";
-        cout << "6. Listar citas\n";
-        cout << "7. Buscar citas por fecha\n";
-        cout << "8. Ordenar citas por fecha y hora\n";
-        cout << "9. Cancelar cita\n";
-        cout << "10. Guardar datos\n";
-        cout << "11. Generar reporte\n";
-        cout << "0. Salir\n";
-        cout << "Opcion: ";
-
+        Menu();
+        cout << "Seleccione una opcion: ";
         if (!(cin >> opcion)) {
-            limpiarBuffer();
+            cout << "Entrada invalida. Ingrese un numero entero." << endl;
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            opcion = -1;
             continue;
         }
-        limpiarBuffer();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
-        if (opcion == 1) {
-            string dni, nombre, tel, hc, seguro;
-            cout << "DNI: "; getline(cin, dni);
-            cout << "Nombre: "; getline(cin, nombre);
-            cout << "Telefono: "; getline(cin, tel);
-            cout << "Codigo Historia Clinica: "; getline(cin, hc);
-            cout << "Seguro: "; getline(cin, seguro);
-            gestor.agregarPaciente(Paciente(dni, nombre, tel, hc, seguro));
-            cout << "Paciente registrado.\n";
-        } else if (opcion == 2) {
-            string dni, nombre, tel, esp;
-            double tarifa;
-            cout << "DNI: "; getline(cin, dni);
-            cout << "Nombre: "; getline(cin, nombre);
-            cout << "Telefono: "; getline(cin, tel);
-            cout << "Especialidad: "; getline(cin, esp);
-            cout << "Tarifa: "; cin >> tarifa;
-            limpiarBuffer();
-            gestor.agregarProfesional(ProfesionalSalud(dni, nombre, tel, esp, tarifa));
-            cout << "Profesional registrado.\n";
-        } else if (opcion == 3) {
-            string cod, dniPac, esp, fecha, hora, motivo;
-            cout << "Codigo cita: "; getline(cin, cod);
-            cout << "DNI paciente: "; getline(cin, dniPac);
-            cout << "Especialidad medico: "; getline(cin, esp);
-            cout << "Fecha (YYYY-MM-DD): "; getline(cin, fecha);
-            cout << "Hora (HH:MM): "; getline(cin, hora);
-            cout << "Motivo: "; getline(cin, motivo);
-            if (gestor.agendarCita(CitaMedica(cod, dniPac, esp, fecha, hora, {motivo, "Programada"}))) {
-                cout << "Cita agendada.\n";
-            } else {
-                cout << "No se pudo agendar (codigo o horario ocupado).\n";
+        switch (opcion) {
+            case 1: {
+                string dni, nombre, tel, hc, seguro;
+                cout << "DNI: ";
+                getline(cin, dni);
+                cout << "Nombre completo: ";
+                getline(cin, nombre);
+                cout << "Telefono: ";
+                getline(cin, tel);
+                cout << "Codigo de historia clinica: ";
+                getline(cin, hc);
+                cout << "Seguro (SIS / EsSalud / Particular): ";
+                getline(cin, seguro);
+
+                gestor.agregarPaciente(Paciente(dni, nombre, tel, hc, seguro));
+                cout << "Paciente registrado." << endl;
+                break;
             }
-        } else if (opcion == 4) {
-            gestor.listarPacientes();
-        } else if (opcion == 5) {
-            gestor.listarProfesionales();
-        } else if (opcion == 6) {
-            gestor.listarCitas();
-        } else if (opcion == 7) {
-            string fecha;
-            cout << "Fecha (YYYY-MM-DD): "; getline(cin, fecha);
-            gestor.buscarCitaPorFecha(fecha);
-        } else if (opcion == 8) {
-            gestor.ordenarCitas();
-            cout << "Citas ordenadas.\n";
-            gestor.listarCitas();
-        } else if (opcion == 9) {
-            string cod;
-            cout << "Codigo cita a cancelar: "; getline(cin, cod);
-            if (gestor.cancelarCita(cod)) {
-                cout << "Cita cancelada.\n";
-            } else {
-                cout << "Cita no encontrada.\n";
+            case 2: {
+                string dni, nombre, tel, esp;
+                double tarifa = -1.0;
+
+                cout << "DNI: ";
+                getline(cin, dni);
+                cout << "Nombre completo: ";
+                getline(cin, nombre);
+                cout << "Telefono: ";
+                getline(cin, tel);
+                cout << "Especialidad: ";
+                getline(cin, esp);
+
+                while (true) {
+                    cout << "Tarifa: ";
+                    if (cin >> tarifa && tarifa >= 0.0) {
+                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                        break;
+                    }
+                    cout << "Entrada invalida. Ingrese un monto valido (>= 0)." << endl;
+                    cin.clear();
+                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                }
+
+                gestor.agregarProfesional(ProfesionalSalud(dni, nombre, tel, esp, tarifa));
+                cout << "Profesional registrado." << endl;
+                break;
             }
-        } else if (opcion == 10) {
-            if (gestor.guardarDatos()) cout << "Datos guardados.\n";
-        } else if (opcion == 11) {
-            if (gestor.generarReporte("reportes/reporte_ejemplo.txt")) cout << "Reporte generado.\n";
-        } else if (opcion == 0) {
-            gestor.guardarDatos();
-            cout << "Saliendo...\n";
+            case 3: {
+                string cod, dniPac, espMed, fecha, hora, motivo;
+                cout << "Codigo de cita: ";
+                getline(cin, cod);
+                cout << "DNI del paciente: ";
+                getline(cin, dniPac);
+                cout << "Especialidad medica: ";
+                getline(cin, espMed);
+                cout << "Fecha (YYYY-MM-DD): ";
+                getline(cin, fecha);
+                cout << "Hora (HH:MM): ";
+                getline(cin, hora);
+                cout << "Motivo de consulta: ";
+                getline(cin, motivo);
+
+                CitaMedica nueva(cod, dniPac, espMed, fecha, hora, {motivo, "Programada"});
+                if (gestor.agendarCita(nueva)) {
+                    cout << "Cita agendada correctamente." << endl;
+                } else {
+                    cout << "No se pudo agendar: codigo duplicado o cruce de horario en la especialidad." << endl;
+                }
+                break;
+            }
+            case 4: {
+                string cod;
+                cout << "Codigo de la cita a cancelar: ";
+                getline(cin, cod);
+                if (gestor.cancelarCita(cod)) {
+                    cout << "Cita marcada como Cancelada." << endl;
+                } else {
+                    cout << "No se encontro ninguna cita con ese codigo." << endl;
+                }
+                break;
+            }
+            case 5: {
+                gestor.listarPacientes();
+                break;
+            }
+            case 6: {
+                gestor.listarProfesionales();
+                break;
+            }
+            case 7: {
+                gestor.listarCitas();
+                break;
+            }
+            case 8: {
+                string fecha;
+                cout << "Fecha a buscar (YYYY-MM-DD): ";
+                getline(cin, fecha);
+                gestor.buscarCitaPorFecha(fecha);
+                break;
+            }
+            case 9: {
+                gestor.ordenarCitas();
+                cout << "Citas ordenadas cronologicamente." << endl;
+                break;
+            }
+            case 10: {
+                if (gestor.cargarDatos()) {
+                    cout << "Datos recargados desde archivo." << endl;
+                } else {
+                    cout << "Error al abrir el archivo de datos." << endl;
+                }
+                break;
+            }
+            case 11: {
+                if (gestor.guardarDatos()) {
+                    cout << "Datos guardados correctamente." << endl;
+                } else {
+                    cout << "Error al guardar datos (verifique que exista la carpeta data/)." << endl;
+                }
+                break;
+            }
+            case 12: {
+                string ruta;
+                cout << "Ruta del reporte (ej. reportes/reporte_ejemplo.txt): ";
+                getline(cin, ruta);
+                if (ruta.empty()) {
+                    ruta = "reportes/reporte_ejemplo.txt";
+                }
+                if (gestor.generarReporte(ruta)) {
+                    cout << "Reporte generado en " << ruta << "." << endl;
+                } else {
+                    cout << "Error al generar reporte (verifique que exista la carpeta reportes/)." << endl;
+                }
+                break;
+            }
+            case 13: {
+                char resp;
+                cout << "Desea guardar los cambios antes de salir? (s/n): ";
+                cin >> resp;
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                if (resp == 's' || resp == 'S') {
+                    if (gestor.guardarDatos()) {
+                        cout << "Cambios guardados." << endl;
+                    } else {
+                        cout << "No se pudieron guardar los cambios." << endl;
+                    }
+                }
+                cout << "Saliendo del sistema..." << endl;
+                break;
+            }
+            default: {
+                cout << "Opcion no valida. Intente de nuevo." << endl;
+                break;
+            }
         }
-    } while (opcion != 0);
+    } while (opcion != 13);
 
     return 0;
+}
+
+void Menu() {
+    cout << "\n========================================" << endl;
+    cout << "   SISTEMA DE GESTION DE CITAS MEDICAS" << endl;
+    cout << "========================================" << endl;
+    cout << "1. Registrar paciente" << endl;
+    cout << "2. Registrar profesional de salud" << endl;
+    cout << "3. Agendar cita medica" << endl;
+    cout << "4. Cancelar cita medica" << endl;
+    cout << "5. Listar pacientes" << endl;
+    cout << "6. Listar profesionales" << endl;
+    cout << "7. Listar citas" << endl;
+    cout << "8. Buscar citas por fecha (YYYY-MM-DD)" << endl;
+    cout << "9. Ordenar citas por fecha y hora" << endl;
+    cout << "10. Cargar datos desde archivo" << endl;
+    cout << "11. Guardar datos en archivo" << endl;
+    cout << "12. Generar reporte de citas" << endl;
+    cout << "13. Salir" << endl;
+    cout << "----------------------------------------" << endl;
 }

@@ -10,29 +10,29 @@
 using namespace std;
 
 class GestorClinica {
-private:
-    vector<Paciente> pacientes;
-    vector<ProfesionalSalud> profesionales;
-    vector<CitaMedica> citas;
-    string archivoDatos;
+    private:
+        vector<Paciente> pacientes;
+        vector<ProfesionalSalud> profesionales;
+        vector<CitaMedica> citas;
+        string archivoDatos;
 
-public:
-    GestorClinica(string archivoDatos = "data/datos_iniciales.txt");
+    public:
+        GestorClinica(string archivoDatos = "data/datos_iniciales.txt");
 
-    bool cargarDatos();
-    bool guardarDatos();
-    bool generarReporte(string nombreArchivo) const;
+        bool cargarDatos();
+        bool guardarDatos();
+        bool generarReporte(string);
 
-    void agregarPaciente(Paciente p);
-    void agregarProfesional(ProfesionalSalud prof);
-    bool agendarCita(CitaMedica cita);
-    bool cancelarCita(string codigoCita);
+        void agregarPaciente(Paciente);
+        void agregarProfesional(ProfesionalSalud);
+        bool agendarCita(CitaMedica);
+        bool cancelarCita(string);
 
-    void listarPacientes() const;
-    void listarProfesionales() const;
-    void listarCitas() const;
-    void buscarCitaPorFecha(string fecha) const;
-    void ordenarCitas();
+        void listarPacientes();
+        void listarProfesionales();
+        void listarCitas();
+        void buscarCitaPorFecha(string);
+        void ordenarCitas();
 };
 
 #endif

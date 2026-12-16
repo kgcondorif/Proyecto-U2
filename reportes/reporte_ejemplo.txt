@@ -1,7 +1,8 @@
 === REPORTE DE CLINICA - CITAS MEDICAS ===
-Total pacientes: 2
+Total pacientes: 4
 Total profesionales: 2
-Total citas: 2
+Total citas: 3
 
-Cita [C001] | Paciente DNI: 71234567 | Esp: Cardiologia | Fecha: 2026-12-20 09:30 | Estado: Programada | Motivo: Control general
+Cita [C004] | Paciente DNI: 7123456 | Esp: Pediatria | Fecha: 2026-12-17 12:30 | Estado: Programada | Motivo: Control preventivo
 Cita [C002] | Paciente DNI: 72345678 | Esp: Pediatria | Fecha: 2026-12-18 11:00 | Estado: Programada | Motivo: Chequeo preventivo
+Cita [C001] | Paciente DNI: 71234567 | Esp: Cardiologia | Fecha: 2026-12-20 09:30 | Estado: Programada | Motivo: Control general
