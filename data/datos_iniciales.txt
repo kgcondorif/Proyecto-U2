@@ -4,6 +4,9 @@ PACIENTE;84572614;Andre Perez;564474645;H-980;SIS
 PACIENTE;;;;;
 PROFESIONAL;40112233;Dra. Carla Mendoza;951999888;Cardiologia;120
 PROFESIONAL;41223344;Dr. Jorge Paredes;951777666;Pediatria;90
+PROFESIONAL;56487921;Dr. Edwin Ramos;2315498;Cardiologia;120
 CITA;C004;7123456;Pediatria;2026-12-17;12:30;Control preventivo;Programada
 CITA;C002;72345678;Pediatria;2026-12-18;11:00;Chequeo preventivo;Programada
 CITA;C001;71234567;Cardiologia;2026-12-20;09:30;Control general;Programada
+CITA;C009;71234567;Cardiologia;2026-12-25;12:00;Revision;Programada
+CITA;C010;72345678;Cardiologia;2026-12-25;12:00;Revision;Programada

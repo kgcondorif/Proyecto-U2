@@ -94,7 +94,7 @@ int main() {
                 if (gestor.agendarCita(nueva)) {
                     cout << "Cita agendada correctamente." << endl;
                 } else {
-                    cout << "No se pudo agendar: verifique que el DNI del paciente y la especialidad existan, o que no haya codigo duplicado ni cruce de horario." << endl;
+                    cout << "No se pudo agendar: codigo duplicado o cruce de horario en la especialidad." << endl;
                 }
                 break;
             }
@@ -129,11 +129,25 @@ int main() {
                 break;
             }
             case 9: {
+                string dni;
+                cout << "DNI del paciente a buscar: ";
+                getline(cin, dni);
+                gestor.buscarCitaPorDni(dni);
+                break;
+            }
+            case 10: {
+                string esp;
+                cout << "Especialidad medica a buscar: ";
+                getline(cin, esp);
+                gestor.buscarCitaPorEspecialidad(esp);
+                break;
+            }
+            case 11: {
                 gestor.ordenarCitas();
                 cout << "Citas ordenadas cronologicamente." << endl;
                 break;
             }
-            case 10: {
+            case 12: {
                 if (gestor.cargarDatos()) {
                     cout << "Datos recargados desde archivo." << endl;
                 } else {
@@ -141,7 +155,7 @@ int main() {
                 }
                 break;
             }
-            case 11: {
+            case 13: {
                 if (gestor.guardarDatos()) {
                     cout << "Datos guardados correctamente." << endl;
                 } else {
@@ -149,7 +163,7 @@ int main() {
                 }
                 break;
             }
-            case 12: {
+            case 14: {
                 string ruta;
                 cout << "Ruta del reporte (ej. reportes/reporte_ejemplo.txt): ";
                 getline(cin, ruta);
@@ -163,7 +177,7 @@ int main() {
                 }
                 break;
             }
-            case 13: {
+            case 15: {
                 char resp;
                 cout << "Desea guardar los cambios antes de salir? (s/n): ";
                 cin >> resp;
@@ -183,13 +197,13 @@ int main() {
                 break;
             }
         }
-    } while (opcion != 13);
+    } while (opcion != 15);
 
     return 0;
 }
 
 void Menu() {
-    cout << "\n========================================" << endl;
+    cout << endl << "========================================" << endl;
     cout << "   SISTEMA DE GESTION DE CITAS MEDICAS" << endl;
     cout << "========================================" << endl;
     cout << "1. Registrar paciente" << endl;
@@ -200,10 +214,12 @@ void Menu() {
     cout << "6. Listar profesionales" << endl;
     cout << "7. Listar citas" << endl;
     cout << "8. Buscar citas por fecha (YYYY-MM-DD)" << endl;
-    cout << "9. Ordenar citas por fecha y hora" << endl;
-    cout << "10. Cargar datos desde archivo" << endl;
-    cout << "11. Guardar datos en archivo" << endl;
-    cout << "12. Generar reporte de citas" << endl;
-    cout << "13. Salir" << endl;
+    cout << "9. Buscar citas por DNI de paciente" << endl;
+    cout << "10. Buscar citas por especialidad medica" << endl;
+    cout << "11. Ordenar citas por fecha y hora" << endl;
+    cout << "12. Cargar datos desde archivo" << endl;
+    cout << "13. Guardar datos en archivo" << endl;
+    cout << "14. Generar reporte de citas" << endl;
+    cout << "15. Salir" << endl;
     cout << "----------------------------------------" << endl;
 }

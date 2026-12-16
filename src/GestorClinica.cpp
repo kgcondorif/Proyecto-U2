@@ -178,14 +178,11 @@ void GestorClinica :: agregarProfesional(ProfesionalSalud prof) {
 }
 
 bool GestorClinica :: agendarCita(CitaMedica cita) {
-    string dniBuscado = "";
+string dniNueva = "";
     for (int i = 0; i < (int)cita.getDniPaciente().size(); i++) {
         char ch = cita.getDniPaciente()[i];
         if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
-            if (ch >= 'A' && ch <= 'Z') {
-                ch = ch + ('a' - 'A');
-            }
-            dniBuscado += ch;
+            dniNueva += ch;
         }
     }
 
@@ -195,13 +192,10 @@ bool GestorClinica :: agendarCita(CitaMedica cita) {
         for (int i = 0; i < (int)p.getDni().size(); i++) {
             char ch = p.getDni()[i];
             if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
-                if (ch >= 'A' && ch <= 'Z') {
-                    ch = ch + ('a' - 'A');
-                }
                 dniPac += ch;
             }
         }
-        if (dniPac == dniBuscado) {
+        if (dniPac == dniNueva) {
             existePaciente = true;
             break;
         }
@@ -213,10 +207,7 @@ bool GestorClinica :: agendarCita(CitaMedica cita) {
     string espBuscada = "";
     for (int i = 0; i < (int)cita.getEspecialidadMedico().size(); i++) {
         char ch = cita.getEspecialidadMedico()[i];
-        if (ch != '\r' && ch != '\n') {
-            if (ch >= 'A' && ch <= 'Z') {
-                ch = ch + ('a' - 'A');
-            }
+        if (ch != '\t' && ch != '\r' && ch != '\n') {
             espBuscada += ch;
         }
     }
@@ -227,15 +218,12 @@ bool GestorClinica :: agendarCita(CitaMedica cita) {
         espBuscada.pop_back();
     }
 
-    bool existeEspecialidad = false;
+    int cuposEspecialidad = 0;
     for (auto& prof : profesionales) {
         string espProf = "";
         for (int i = 0; i < (int)prof.getEspecialidad().size(); i++) {
             char ch = prof.getEspecialidad()[i];
-            if (ch != '\r' && ch != '\n') {
-                if (ch >= 'A' && ch <= 'Z') {
-                    ch = ch + ('a' - 'A');
-                }
+            if (ch != '\t' && ch != '\r' && ch != '\n') {
                 espProf += ch;
             }
         }
@@ -246,23 +234,11 @@ bool GestorClinica :: agendarCita(CitaMedica cita) {
             espProf.pop_back();
         }
         if (espProf == espBuscada) {
-            existeEspecialidad = true;
-            break;
+            cuposEspecialidad++;
         }
     }
-    if (!existeEspecialidad) {
+    if (cuposEspecialidad == 0) {
         return false;
-    }
-
-    string codNuevo = "";
-    for (int i = 0; i < (int)cita.getCodigo().size(); i++) {
-        char ch = cita.getCodigo()[i];
-        if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
-            if (ch >= 'A' && ch <= 'Z') {
-                ch = ch + ('a' - 'A');
-            }
-            codNuevo += ch;
-        }
     }
 
     string fechaNueva = "";
@@ -281,47 +257,20 @@ bool GestorClinica :: agendarCita(CitaMedica cita) {
         }
     }
 
-    string estadoNueva = "";
-    for (int i = 0; i < (int)cita.getDetalle().estado.size(); i++) {
-        char ch = cita.getDetalle().estado[i];
-        if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
-            if (ch >= 'A' && ch <= 'Z') {
-                ch = ch + ('a' - 'A');
-            }
-            estadoNueva += ch;
-        }
-    }
+    bool citaNuevaActiva = (cita.getDetalle().estado != "Cancelada");
 
+    int citasOcupadas = 0;
     for (auto& c : citas) {
-        string codExistente = "";
-        for (int i = 0; i < (int)c.getCodigo().size(); i++) {
-            char ch = c.getCodigo()[i];
-            if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
-                if (ch >= 'A' && ch <= 'Z') {
-                    ch = ch + ('a' - 'A');
-                }
-                codExistente += ch;
-            }
-        }
-        if (codExistente == codNuevo) {
+        if (c.getCodigo() == cita.getCodigo()) {
             return false;
         }
 
-        string espExistente = "";
-        for (int i = 0; i < (int)c.getEspecialidadMedico().size(); i++) {
-            char ch = c.getEspecialidadMedico()[i];
-            if (ch != '\r' && ch != '\n') {
-                if (ch >= 'A' && ch <= 'Z') {
-                    ch = ch + ('a' - 'A');
-                }
-                espExistente += ch;
+        string dniExistente = "";
+        for (int i = 0; i < (int)c.getDniPaciente().size(); i++) {
+            char ch = c.getDniPaciente()[i];
+            if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
+                dniExistente += ch;
             }
-        }
-        while (!espExistente.empty() && espExistente.front() == ' ') {
-            espExistente.erase(espExistente.begin());
-        }
-        while (!espExistente.empty() && espExistente.back() == ' ') {
-            espExistente.pop_back();
         }
 
         string fechaExistente = "";
@@ -340,24 +289,40 @@ bool GestorClinica :: agendarCita(CitaMedica cita) {
             }
         }
 
-        string estadoExistente = "";
-        for (int i = 0; i < (int)c.getDetalle().estado.size(); i++) {
-            char ch = c.getDetalle().estado[i];
-            if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
-                if (ch >= 'A' && ch <= 'Z') {
-                    ch = ch + ('a' - 'A');
-                }
-                estadoExistente += ch;
+        bool citaExistenteActiva = (c.getDetalle().estado != "Cancelada");
+
+        if (citaNuevaActiva &&
+            citaExistenteActiva &&
+            dniExistente == dniNueva &&
+            fechaExistente == fechaNueva &&
+            horaExistente == horaNueva) {
+            return false;
+        }
+
+        string espExistente = "";
+        for (int i = 0; i < (int)c.getEspecialidadMedico().size(); i++) {
+            char ch = c.getEspecialidadMedico()[i];
+            if (ch != '\t' && ch != '\r' && ch != '\n') {
+                espExistente += ch;
             }
+        }
+        while (!espExistente.empty() && espExistente.front() == ' ') {
+            espExistente.erase(espExistente.begin());
+        }
+        while (!espExistente.empty() && espExistente.back() == ' ') {
+            espExistente.pop_back();
         }
 
         if (espExistente == espBuscada &&
             fechaExistente == fechaNueva &&
             horaExistente == horaNueva &&
-            estadoExistente != "cancelada" &&
-            estadoNueva != "cancelada") {
-            return false;
+            citaExistenteActiva) {
+            citasOcupadas++;
         }
+    }
+
+    if (citaNuevaActiva && citasOcupadas >= cuposEspecialidad) {
+        return false;
     }
 
     citas.push_back(cita);
