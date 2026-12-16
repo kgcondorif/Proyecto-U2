@@ -1,0 +1,30 @@
+PACIENTE;70112233;Carlos Quispe;952111222;HC-101;SIS
+PACIENTE;70445566;Lucia Mamani;952555666;HC-102;EsSalud
+PACIENTE;70889900;Mateo Condori;952999888;HC-103;Particular
+PACIENTE;71223344;Sofia Huaman;952444333;HC-104;SIS
+PACIENTE;71556677;Diego Mamani;952222111;HC-105;EsSalud
+PACIENTE;71998877;Valentina Rojas;952888777;HC-106;Particular
+PACIENTE;72001122;Bruno Alvarez;952310410;HC-107;SIS
+PACIENTE;72334455;Camila Ponce;952710820;HC-108;EsSalud
+PACIENTE;72667788;Gabriel Torres;952610530;HC-109;Particular
+PACIENTE;72990011;Valeria Nuñez;952510940;HC-110;SIS
+PROFESIONAL;44556677;Dra. Elena Flores;952777888;Cardiologia;95.0
+PROFESIONAL;44556688;Dr. Jorge Paredes;952777999; Cardiologia ;105.0
+PROFESIONAL;44112299;Dr. Luis Soto;952333444;Pediatria;75.0
+PROFESIONAL;44990011;Dra. Valeria Cruz;952666555;Medicina General;60.0
+PROFESIONAL;44990022;Dr. Andres Mendoza;952666444; Medicina General ;65.0
+PROFESIONAL;44778899;Dra. Camila Vega;952111000;Traumatologia;110.0
+PROFESIONAL;44881122;Dr. Hector Salas;952411200;Dermatologia;85.0
+PROFESIONAL;44883344;Dra. Patricia Meza;952811300;Oftalmologia;100.0
+CITA;C-05;70889900;Medicina General;2026-12-22;11:00;Dolor lumbar;Programada
+CITA;C-02;70112233;Cardiologia;2026-12-20;10:30;Control cardiologico;Programada
+CITA;C-04;71223344;Pediatria;2026-12-19;15:30;Control de crecimiento;Programada
+CITA;C-01;70445566;Pediatria;2026-12-19;09:00;Chequeo general;Cancelada
+CITA;C-03;71556677;Cardiologia;2026-12-20;10:30;Evaluacion preoperatoria;Programada
+CITA;C-06;71998877;Traumatologia;2026-12-21;08:30;Molestia en rodilla;Programada
+CITA;C-07;70112233;Medicina General;2026-12-20;10:30;Revision general;Programada
+CITA;C-08;70445566;Medicina General;2026-12-22;11:00;Consulta preventiva;Programada
+CITA;C-09;72001122;Dermatologia;2026-12-23;12:00;Revision lunar;Programada
+CITA;C-10;72334455;Oftalmologia;2026-12-23;14:00;Medida de vista;Programada
+CITA;C-11;72667788;Medicina General;2026-12-24;09:30;Certificado medico;Cancelada
+CITA;C-12;72990011;Traumatologia;2026-12-24;16:00;Control post operatorio;Programada

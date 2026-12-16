@@ -8,12 +8,12 @@ using namespace std;
 void Menu();
 
 int main() {
-    GestorClinica gestor("data/datos_iniciales.txt");
+    GestorClinica gestor("data/datos_clinica.txt");
 
     if (gestor.cargarDatos()) {
-        cout << "Datos cargados desde data/datos_iniciales.txt." << endl;
+        cout << "Datos cargados desde data/datos_clinica.txt." << endl;
     } else {
-        cout << "No se encontro archivo previo en data/datos_iniciales.txt; se inicia vacio." << endl;
+        cout << "No se encontro archivo previo en data/datos_clinica.txt; se inicia vacio." << endl;
     }
 
     int opcion = -1;
@@ -165,10 +165,10 @@ int main() {
             }
             case 14: {
                 string ruta;
-                cout << "Ruta del reporte (ej. reportes/reporte_ejemplo.txt): ";
+                cout << "Ruta del reporte (ej. reportes/reporte_citas.txt): ";
                 getline(cin, ruta);
                 if (ruta.empty()) {
-                    ruta = "reportes/reporte_ejemplo.txt";
+                    ruta = "reportes/reporte_citas.txt";
                 }
                 if (gestor.generarReporte(ruta)) {
                     cout << "Reporte generado en " << ruta << "." << endl;
