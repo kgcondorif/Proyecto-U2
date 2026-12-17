@@ -1,8 +1,17 @@
 === REPORTE DE CLINICA - CITAS MEDICAS ===
-Total pacientes: 4
-Total profesionales: 2
-Total citas: 3
+Total pacientes: 10
+Total profesionales: 8
+Total citas: 12
 
-Cita [C004] | Paciente DNI: 7123456 | Esp: Pediatria | Fecha: 2026-12-17 12:30 | Estado: Programada | Motivo: Control preventivo
-Cita [C002] | Paciente DNI: 72345678 | Esp: Pediatria | Fecha: 2026-12-18 11:00 | Estado: Programada | Motivo: Chequeo preventivo
-Cita [C001] | Paciente DNI: 71234567 | Esp: Cardiologia | Fecha: 2026-12-20 09:30 | Estado: Programada | Motivo: Control general
+Cita [C-05] | Paciente DNI: 70889900 | Esp: Medicina General | Fecha: 2026-12-22 11:00 | Estado: Programada | Motivo: Dolor lumbar
+Cita [C-02] | Paciente DNI: 70112233 | Esp: Cardiologia | Fecha: 2026-12-20 10:30 | Estado: Programada | Motivo: Control cardiologico
+Cita [C-04] | Paciente DNI: 71223344 | Esp: Pediatria | Fecha: 2026-12-19 15:30 | Estado: Programada | Motivo: Control de crecimiento
+Cita [C-01] | Paciente DNI: 70445566 | Esp: Pediatria | Fecha: 2026-12-19 09:00 | Estado: Cancelada | Motivo: Chequeo general
+Cita [C-03] | Paciente DNI: 71556677 | Esp: Cardiologia | Fecha: 2026-12-20 10:30 | Estado: Programada | Motivo: Evaluacion preoperatoria
+Cita [C-06] | Paciente DNI: 71998877 | Esp: Traumatologia | Fecha: 2026-12-21 08:30 | Estado: Programada | Motivo: Molestia en rodilla
+Cita [C-07] | Paciente DNI: 70112233 | Esp: Medicina General | Fecha: 2026-12-20 10:30 | Estado: Programada | Motivo: Revision general
+Cita [C-08] | Paciente DNI: 70445566 | Esp: Medicina General | Fecha: 2026-12-22 11:00 | Estado: Programada | Motivo: Consulta preventiva
+Cita [C-09] | Paciente DNI: 72001122 | Esp: Dermatologia | Fecha: 2026-12-23 12:00 | Estado: Programada | Motivo: Revision lunar
+Cita [C-10] | Paciente DNI: 72334455 | Esp: Oftalmologia | Fecha: 2026-12-23 14:00 | Estado: Programada | Motivo: Medida de vista
+Cita [C-11] | Paciente DNI: 72667788 | Esp: Medicina General | Fecha: 2026-12-24 09:30 | Estado: Cancelada | Motivo: Certificado medico
+Cita [C-12] | Paciente DNI: 72990011 | Esp: Traumatologia | Fecha: 2026-12-24 16:00 | Estado: Programada | Motivo: Control post operatorio
